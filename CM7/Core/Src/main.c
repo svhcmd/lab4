@@ -126,14 +126,28 @@ Error_Handler();
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  for (int i = 0; i<4; i++){
+	  if (HAL_GPIO_ReadPin(USER_Button_GPIO_Port, USER_Button_Pin) == 1){
+		  for (int i = 0; i<4; i++){
+				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
+				  HAL_Delay(500);
+		  }
+	  }
+	  else{
+		  for (int j = 3; j>=0; j--){
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<j, GPIO_PIN_RESET);
+			  HAL_Delay(500);
+		  }
+	  }
+/*	  for (int i = 0; i<4; i++){
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
 		  HAL_Delay(1000);
 	  }
 	  for (int j = 3; j>=0; j--){
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<j, GPIO_PIN_SET);
 		  HAL_Delay(1000);
-  }
+	  }*/
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -207,11 +221,18 @@ static void MX_GPIO_Init(void)
 
   /* GPIO Ports Clock Enable */
   __HAL_RCC_GPIOA_CLK_ENABLE();
+  __HAL_RCC_GPIOC_CLK_ENABLE();
   __HAL_RCC_GPIOI_CLK_ENABLE();
   __HAL_RCC_GPIOH_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+
+  /*Configure GPIO pin : USER_Button_Pin */
+  GPIO_InitStruct.Pin = USER_Button_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(USER_Button_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : GREEN_LED_Pin ORANGE_LED_Pin RED_LED_Pin BLUE_LED_Pin */
   GPIO_InitStruct.Pin = GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin;
