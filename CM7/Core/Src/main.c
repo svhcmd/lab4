@@ -46,7 +46,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
-
+ volatile uint8_t flag = 0x00;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -126,7 +126,23 @@ Error_Handler();
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  if (HAL_GPIO_ReadPin(USER_Button_GPIO_Port, USER_Button_Pin) == 1){
+	  for (int i = 0; i < 4; i++)
+	  {
+		  if (flag == 0x00)
+		  {   //Движение вниз
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
+			  HAL_Delay(1000);
+		  }
+		  else
+	  	  {   //Движение верх
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<(3-i), GPIO_PIN_RESET);
+			  HAL_Delay(1000);
+	  	  }
+	  }
+
+/*	  if (HAL_GPIO_ReadPin(USER_Button_GPIO_Port, USER_Button_Pin) == 1){
 		  for (int i = 0; i<4; i++){
 				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
 				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
@@ -139,7 +155,8 @@ Error_Handler();
 			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<j, GPIO_PIN_RESET);
 			  HAL_Delay(500);
 		  }
-	  }
+	  }*/
+
 /*	  for (int i = 0; i<4; i++){
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
 		  HAL_Delay(1000);
@@ -228,11 +245,11 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
 
-  /*Configure GPIO pin : USER_Button_Pin */
-  GPIO_InitStruct.Pin = USER_Button_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  /*Configure GPIO pin : PC13 */
+  GPIO_InitStruct.Pin = GPIO_PIN_13;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(USER_Button_GPIO_Port, &GPIO_InitStruct);
+  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
   /*Configure GPIO pins : GREEN_LED_Pin ORANGE_LED_Pin RED_LED_Pin BLUE_LED_Pin */
   GPIO_InitStruct.Pin = GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin;
@@ -241,10 +258,17 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOI, &GPIO_InitStruct);
 
+  /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
+
 }
 
 /* USER CODE BEGIN 4 */
-
+void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
+{
+	flag ^= 0x01;
+}
 /* USER CODE END 4 */
 
 /**
