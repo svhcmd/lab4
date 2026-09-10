@@ -47,6 +47,8 @@
 
 /* USER CODE BEGIN PV */
  volatile uint8_t flag = 0x00;
+ volatile uint8_t brightness = 0x00;
+ uint16_t period = 0x00;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -126,6 +128,11 @@ Error_Handler();
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_RESET);
+	  HAL_Delay(20-brightness*2);
+	  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+	  HAL_Delay(brightness*2);
+/*
 	  for (int i = 0; i < 4; i++)
 	  {
 		  if (flag == 0x00)
@@ -141,7 +148,7 @@ Error_Handler();
 			  HAL_Delay(1000);
 	  	  }
 	  }
-
+*/
 /*	  if (HAL_GPIO_ReadPin(USER_Button_GPIO_Port, USER_Button_Pin) == 1){
 		  for (int i = 0; i<4; i++){
 				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
@@ -267,7 +274,11 @@ static void MX_GPIO_Init(void)
 /* USER CODE BEGIN 4 */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-	flag ^= 0x01;
+	if (brightness > 9)
+	{brightness = 0;}
+	else
+	{brightness++;}
+	//flag ^= 0x01;
 }
 /* USER CODE END 4 */
 
