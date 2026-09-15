@@ -55,7 +55,7 @@
 void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
-
+void MakePulse(Pin_PulseTypeDef* str);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -70,7 +70,11 @@ static void MX_GPIO_Init(void);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
-
+	Pin_PulseTypeDef FirstStr;
+	FirstStr.Pins = 12;
+	FirstStr.Pulse = 500;
+	FirstStr.Pause = 1000;
+	FirstStr.Quantity = 5;
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
   int32_t timeout;
@@ -121,17 +125,19 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_RESET);
-	  HAL_Delay(20-brightness*2);
-	  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-	  HAL_Delay(brightness*2);
+
+	  MakePulse(&FirstStr);
+	  HAL_Delay(1000);
+/*		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_RESET);
+		  HAL_Delay(20-brightness*2);
+		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+		  HAL_Delay(brightness*2);*/
 /*
 	  for (int i = 0; i < 4; i++)
 	  {
@@ -279,6 +285,17 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 	else
 	{brightness++;}
 	//flag ^= 0x01;
+}
+
+void MakePulse(Pin_PulseTypeDef* str)
+{
+	for (int i = 0; i < str->Quantity; i++)
+	{
+		GPIOI->ODR &= ~(1<<str->Pins);
+		HAL_Delay(str->Pulse);
+		GPIOI->ODR|=1<<str->Pins;
+		HAL_Delay(str->Pause);
+	}
 }
 /* USER CODE END 4 */
 
