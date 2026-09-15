@@ -47,7 +47,7 @@
 
 /* USER CODE BEGIN PV */
  volatile uint8_t flag = 0x00;
- volatile uint8_t brightness = 0x00;
+// volatile uint8_t brightness = 0x00;
  uint16_t period = 0x00;
 /* USER CODE END PV */
 
@@ -70,11 +70,15 @@ void MakePulse(Pin_PulseTypeDef* str);
 int main(void)
 {
   /* USER CODE BEGIN 1 */
+
+/*
 	Pin_PulseTypeDef FirstStr;
 	FirstStr.Pins = 12;
 	FirstStr.Pulse = 500;
 	FirstStr.Pause = 1000;
 	FirstStr.Quantity = 5;
+*/
+
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
   int32_t timeout;
@@ -125,15 +129,41 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
+
+	LL_GPIO_InitTypeDef LastTask;
+	LastTask.Pin = ORANGE_LED_Pin|BLUE_LED_Pin;
+	LastTask.Mode = LL_GPIO_MODE_OUTPUT;
+	LastTask.Speed = LL_GPIO_SPEED_FREQ_LOW;
+	LastTask.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+	LastTask.Pull = LL_GPIO_PULL_NO;
+
+	LL_GPIO_ResetOutputPin(GPIOI, ORANGE_LED_Pin|BLUE_LED_Pin);
+
+	LL_GPIO_SetPinSpeed(GPIOI, ORANGE_LED_Pin, LastTask.Speed);
+	LL_GPIO_SetPinOutputType(GPIOI, ORANGE_LED_Pin, LastTask.OutputType);
+	LL_GPIO_SetPinPull(GPIOI, ORANGE_LED_Pin, LastTask.Pull);
+	LL_GPIO_SetPinMode(GPIOI, ORANGE_LED_Pin, LastTask.Mode);
+
+	LL_GPIO_SetPinSpeed(GPIOI, BLUE_LED_Pin, LastTask.Speed);
+	LL_GPIO_SetPinOutputType(GPIOI, BLUE_LED_Pin, LastTask.OutputType);
+	LL_GPIO_SetPinPull(GPIOI, BLUE_LED_Pin, LastTask.Pull);
+	LL_GPIO_SetPinMode(GPIOI, BLUE_LED_Pin, LastTask.Mode);
+
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+	  for (uint8_t brightness = 0; brightness<20; brightness++){
+		  LL_GPIO_TogglePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin);
+		  HAL_Delay(20-brightness);
+		  LL_GPIO_TogglePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin);
+		  HAL_Delay(brightness);
+	  }
+	/*	  MakePulse(&FirstStr);
+		  HAL_Delay(1000);*/
 
-	  MakePulse(&FirstStr);
-	  HAL_Delay(1000);
 /*		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_RESET);
 		  HAL_Delay(20-brightness*2);
 		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
@@ -247,44 +277,35 @@ void SystemClock_Config(void)
   */
 static void MX_GPIO_Init(void)
 {
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  LL_GPIO_InitTypeDef GPIO_InitStruct = {0};
 
   /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOC_CLK_ENABLE();
-  __HAL_RCC_GPIOI_CLK_ENABLE();
-  __HAL_RCC_GPIOH_CLK_ENABLE();
+  LL_AHB4_GRP1_EnableClock(LL_AHB4_GRP1_PERIPH_GPIOA);
+  LL_AHB4_GRP1_EnableClock(LL_AHB4_GRP1_PERIPH_GPIOI);
+  LL_AHB4_GRP1_EnableClock(LL_AHB4_GRP1_PERIPH_GPIOH);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
+  /**/
+  LL_GPIO_ResetOutputPin(GPIOI, GREEN_LED_Pin|RED_LED_Pin);
 
-  /*Configure GPIO pin : PC13 */
-  GPIO_InitStruct.Pin = GPIO_PIN_13;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : GREEN_LED_Pin ORANGE_LED_Pin RED_LED_Pin BLUE_LED_Pin */
-  GPIO_InitStruct.Pin = GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOI, &GPIO_InitStruct);
-
-  /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
-
+  /**/
+  GPIO_InitStruct.Pin = GREEN_LED_Pin|RED_LED_Pin;
+  GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
+  GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
+  GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
+  GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
+  LL_GPIO_Init(GPIOI, &GPIO_InitStruct);
 }
 
 /* USER CODE BEGIN 4 */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
+/*
 	if (brightness > 9)
 	{brightness = 0;}
 	else
 	{brightness++;}
 	//flag ^= 0x01;
+*/
 }
 
 void MakePulse(Pin_PulseTypeDef* str)
