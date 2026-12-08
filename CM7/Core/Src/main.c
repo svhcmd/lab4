@@ -51,7 +51,7 @@
  uint16_t period = 0x00;
  float per = 0;
 
- uint32_t new_variable = 0;
+ uint32_t new_variable_e = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
