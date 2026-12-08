@@ -50,6 +50,8 @@
 // volatile uint8_t brightness = 0x00;
  uint16_t period = 0x00;
  float per = 0;
+
+ uint32_t new_variable = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
