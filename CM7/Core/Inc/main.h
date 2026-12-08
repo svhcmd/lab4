@@ -29,15 +29,16 @@ extern "C" {
 
 /* Includes ------------------------------------------------------------------*/
 #include "stm32h7xx_hal.h"
-#include "stm32h7xx_ll_system.h"
-#include "stm32h7xx_ll_gpio.h"
-#include "stm32h7xx_ll_exti.h"
-#include "stm32h7xx_ll_bus.h"
-#include "stm32h7xx_ll_cortex.h"
 #include "stm32h7xx_ll_rcc.h"
+#include "stm32h7xx_ll_crs.h"
+#include "stm32h7xx_ll_bus.h"
+#include "stm32h7xx_ll_system.h"
+#include "stm32h7xx_ll_exti.h"
+#include "stm32h7xx_ll_cortex.h"
 #include "stm32h7xx_ll_utils.h"
 #include "stm32h7xx_ll_pwr.h"
 #include "stm32h7xx_ll_dma.h"
+#include "stm32h7xx_ll_gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -53,6 +54,18 @@ uint16_t Pulse;
 uint16_t Pause;
 uint8_t Quantity;
 }Pin_PulseTypeDef;
+
+typedef struct
+{
+	GPIO_TypeDef* Port1;
+	GPIO_TypeDef* Port2;
+	uint32_t Pin1;
+	uint32_t Pin2;
+	uint32_t Brightness_level;
+}Brightness_TypeDef;
+
+#define MAX_Brightness 5000
+
 /* USER CODE END ET */
 
 /* Exported constants --------------------------------------------------------*/
@@ -75,13 +88,12 @@ void Error_Handler(void);
 /* Private defines -----------------------------------------------------------*/
 #define GREEN_LED_Pin LL_GPIO_PIN_12
 #define GREEN_LED_GPIO_Port GPIOI
-#define RED_LED_Pin LL_GPIO_PIN_14
-#define RED_LED_GPIO_Port GPIOI
-
 #define ORANGE_LED_Pin LL_GPIO_PIN_13
 #define ORANGE_LED_GPIO_Port GPIOI
-#define BLUE_LED_Pin LL_GPIO_PIN_15
-#define BLUE_LED_GPIO_Port GPIOI
+#define RED_LED_Pin LL_GPIO_PIN_14
+#define RED_LED_GPIO_Port GPIOI
+#define BLUE_PIN_Pin LL_GPIO_PIN_15
+#define BLUE_PIN_GPIO_Port GPIOI
 /* USER CODE BEGIN Private defines */
 
 /* USER CODE END Private defines */

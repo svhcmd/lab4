@@ -49,6 +49,7 @@
  volatile uint8_t flag = 0x00;
 // volatile uint8_t brightness = 0x00;
  uint16_t period = 0x00;
+ float per = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -56,6 +57,7 @@ void SystemClock_Config(void);
 static void MX_GPIO_Init(void);
 /* USER CODE BEGIN PFP */
 void MakePulse(Pin_PulseTypeDef* str);
+float Set_brightness(Brightness_TypeDef* str);
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -78,6 +80,13 @@ int main(void)
 	FirstStr.Pause = 1000;
 	FirstStr.Quantity = 5;
 */
+
+	Brightness_TypeDef Test1;
+	Test1.Port1 = GPIOI;
+	Test1.Port2 = GPIOI;
+	Test1.Pin1 = GREEN_LED_Pin;
+	Test1.Pin2 = ORANGE_LED_Pin;
+	Test1.Brightness_level = 3000;
 
   /* USER CODE END 1 */
 /* USER CODE BEGIN Boot_Mode_Sequence_0 */
@@ -129,85 +138,13 @@ Error_Handler();
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   /* USER CODE BEGIN 2 */
-
-	LL_GPIO_InitTypeDef LastTask;
-	LastTask.Pin = ORANGE_LED_Pin|BLUE_LED_Pin;
-	LastTask.Mode = LL_GPIO_MODE_OUTPUT;
-	LastTask.Speed = LL_GPIO_SPEED_FREQ_LOW;
-	LastTask.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
-	LastTask.Pull = LL_GPIO_PULL_NO;
-
-	LL_GPIO_ResetOutputPin(GPIOI, ORANGE_LED_Pin|BLUE_LED_Pin);
-
-	LL_GPIO_SetPinSpeed(GPIOI, ORANGE_LED_Pin, LastTask.Speed);
-	LL_GPIO_SetPinOutputType(GPIOI, ORANGE_LED_Pin, LastTask.OutputType);
-	LL_GPIO_SetPinPull(GPIOI, ORANGE_LED_Pin, LastTask.Pull);
-	LL_GPIO_SetPinMode(GPIOI, ORANGE_LED_Pin, LastTask.Mode);
-
-	LL_GPIO_SetPinSpeed(GPIOI, BLUE_LED_Pin, LastTask.Speed);
-	LL_GPIO_SetPinOutputType(GPIOI, BLUE_LED_Pin, LastTask.OutputType);
-	LL_GPIO_SetPinPull(GPIOI, BLUE_LED_Pin, LastTask.Pull);
-	LL_GPIO_SetPinMode(GPIOI, BLUE_LED_Pin, LastTask.Mode);
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-	  for (uint8_t brightness = 0; brightness<20; brightness++){
-		  LL_GPIO_TogglePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin);
-		  HAL_Delay(20-brightness);
-		  LL_GPIO_TogglePin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin);
-		  HAL_Delay(brightness);
-	  }
-	/*	  MakePulse(&FirstStr);
-		  HAL_Delay(1000);*/
-
-/*		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_RESET);
-		  HAL_Delay(20-brightness*2);
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-		  HAL_Delay(brightness*2);*/
-/*
-	  for (int i = 0; i < 4; i++)
-	  {
-		  if (flag == 0x00)
-		  {   //Движение вниз
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
-			  HAL_Delay(1000);
-		  }
-		  else
-	  	  {   //Движение верх
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<(3-i), GPIO_PIN_RESET);
-			  HAL_Delay(1000);
-	  	  }
-	  }
-*/
-/*	  if (HAL_GPIO_ReadPin(USER_Button_GPIO_Port, USER_Button_Pin) == 1){
-		  for (int i = 0; i<4; i++){
-				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-				  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
-				  HAL_Delay(500);
-		  }
-	  }
-	  else{
-		  for (int j = 3; j>=0; j--){
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_LED_Pin, GPIO_PIN_SET);
-			  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<j, GPIO_PIN_RESET);
-			  HAL_Delay(500);
-		  }
-	  }*/
-
-/*	  for (int i = 0; i<4; i++){
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<i, GPIO_PIN_RESET);
-		  HAL_Delay(1000);
-	  }
-	  for (int j = 3; j>=0; j--){
-		  HAL_GPIO_WritePin(GREEN_LED_GPIO_Port, GREEN_LED_Pin<<j, GPIO_PIN_SET);
-		  HAL_Delay(1000);
-	  }*/
+	 per = Set_brightness(&Test1);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -221,50 +158,50 @@ Error_Handler();
   */
 void SystemClock_Config(void)
 {
-  RCC_OscInitTypeDef RCC_OscInitStruct = {0};
-  RCC_ClkInitTypeDef RCC_ClkInitStruct = {0};
-
-  /** Supply configuration update enable
-  */
-  HAL_PWREx_ConfigSupply(PWR_DIRECT_SMPS_SUPPLY);
-  /** Configure the main internal regulator output voltage
-  */
-  __HAL_PWR_VOLTAGESCALING_CONFIG(PWR_REGULATOR_VOLTAGE_SCALE0);
-
-  while(!__HAL_PWR_GET_FLAG(PWR_FLAG_VOSRDY)) {}
-  /** Initializes the RCC Oscillators according to the specified parameters
-  * in the RCC_OscInitTypeDef structure.
-  */
-  RCC_OscInitStruct.OscillatorType = RCC_OSCILLATORTYPE_HSE;
-  RCC_OscInitStruct.HSEState = RCC_HSE_ON;
-  RCC_OscInitStruct.PLL.PLLState = RCC_PLL_ON;
-  RCC_OscInitStruct.PLL.PLLSource = RCC_PLLSOURCE_HSE;
-  RCC_OscInitStruct.PLL.PLLM = 5;
-  RCC_OscInitStruct.PLL.PLLN = 192;
-  RCC_OscInitStruct.PLL.PLLP = 2;
-  RCC_OscInitStruct.PLL.PLLQ = 2;
-  RCC_OscInitStruct.PLL.PLLR = 2;
-  RCC_OscInitStruct.PLL.PLLRGE = RCC_PLL1VCIRANGE_2;
-  RCC_OscInitStruct.PLL.PLLVCOSEL = RCC_PLL1VCOWIDE;
-  RCC_OscInitStruct.PLL.PLLFRACN = 0;
-  if (HAL_RCC_OscConfig(&RCC_OscInitStruct) != HAL_OK)
+  LL_FLASH_SetLatency(LL_FLASH_LATENCY_4);
+  while(LL_FLASH_GetLatency()!= LL_FLASH_LATENCY_4)
   {
-    Error_Handler();
   }
-  /** Initializes the CPU, AHB and APB buses clocks
-  */
-  RCC_ClkInitStruct.ClockType = RCC_CLOCKTYPE_HCLK|RCC_CLOCKTYPE_SYSCLK
-                              |RCC_CLOCKTYPE_PCLK1|RCC_CLOCKTYPE_PCLK2
-                              |RCC_CLOCKTYPE_D3PCLK1|RCC_CLOCKTYPE_D1PCLK1;
-  RCC_ClkInitStruct.SYSCLKSource = RCC_SYSCLKSOURCE_PLLCLK;
-  RCC_ClkInitStruct.SYSCLKDivider = RCC_SYSCLK_DIV1;
-  RCC_ClkInitStruct.AHBCLKDivider = RCC_HCLK_DIV2;
-  RCC_ClkInitStruct.APB3CLKDivider = RCC_APB3_DIV2;
-  RCC_ClkInitStruct.APB1CLKDivider = RCC_APB1_DIV2;
-  RCC_ClkInitStruct.APB2CLKDivider = RCC_APB2_DIV2;
-  RCC_ClkInitStruct.APB4CLKDivider = RCC_APB4_DIV2;
+  LL_PWR_ConfigSupply(LL_PWR_DIRECT_SMPS_SUPPLY);
+  LL_PWR_SetRegulVoltageScaling(LL_PWR_REGU_VOLTAGE_SCALE0);
+  LL_RCC_HSE_Enable();
 
-  if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
+   /* Wait till HSE is ready */
+  while(LL_RCC_HSE_IsReady() != 1)
+  {
+
+  }
+  LL_RCC_PLL_SetSource(LL_RCC_PLLSOURCE_HSE);
+  LL_RCC_PLL1P_Enable();
+  LL_RCC_PLL1R_Enable();
+  LL_RCC_PLL1_SetVCOInputRange(LL_RCC_PLLINPUTRANGE_4_8);
+  LL_RCC_PLL1_SetVCOOutputRange(LL_RCC_PLLVCORANGE_WIDE);
+  LL_RCC_PLL1_SetM(5);
+  LL_RCC_PLL1_SetN(192);
+  LL_RCC_PLL1_SetP(2);
+  LL_RCC_PLL1_SetQ(2);
+  LL_RCC_PLL1_SetR(2);
+  LL_RCC_PLL1_Enable();
+
+   /* Wait till PLL is ready */
+  while(LL_RCC_PLL1_IsReady() != 1)
+  {
+  }
+
+   /* Intermediate AHB prescaler 2 when target frequency clock is higher than 80 MHz */
+   LL_RCC_SetAHBPrescaler(LL_RCC_AHB_DIV_2);
+
+  LL_RCC_SetSysClkSource(LL_RCC_SYS_CLKSOURCE_PLL1);
+  LL_RCC_SetSysPrescaler(LL_RCC_SYSCLK_DIV_1);
+  LL_RCC_SetAHBPrescaler(LL_RCC_AHB_DIV_2);
+  LL_RCC_SetAPB1Prescaler(LL_RCC_APB1_DIV_2);
+  LL_RCC_SetAPB2Prescaler(LL_RCC_APB2_DIV_2);
+  LL_RCC_SetAPB3Prescaler(LL_RCC_APB3_DIV_2);
+  LL_RCC_SetAPB4Prescaler(LL_RCC_APB4_DIV_2);
+  LL_SetSystemCoreClock(480000000);
+
+   /* Update the time base */
+  if (HAL_InitTick (TICK_INT_PRIORITY) != HAL_OK)
   {
     Error_Handler();
   }
@@ -285,15 +222,16 @@ static void MX_GPIO_Init(void)
   LL_AHB4_GRP1_EnableClock(LL_AHB4_GRP1_PERIPH_GPIOH);
 
   /**/
-  LL_GPIO_ResetOutputPin(GPIOI, GREEN_LED_Pin|RED_LED_Pin);
+  LL_GPIO_SetOutputPin(GPIOI, GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_PIN_Pin);
 
   /**/
-  GPIO_InitStruct.Pin = GREEN_LED_Pin|RED_LED_Pin;
+  GPIO_InitStruct.Pin = GREEN_LED_Pin|ORANGE_LED_Pin|RED_LED_Pin|BLUE_PIN_Pin;
   GPIO_InitStruct.Mode = LL_GPIO_MODE_OUTPUT;
   GPIO_InitStruct.Speed = LL_GPIO_SPEED_FREQ_LOW;
   GPIO_InitStruct.OutputType = LL_GPIO_OUTPUT_PUSHPULL;
   GPIO_InitStruct.Pull = LL_GPIO_PULL_NO;
   LL_GPIO_Init(GPIOI, &GPIO_InitStruct);
+
 }
 
 /* USER CODE BEGIN 4 */
@@ -317,6 +255,24 @@ void MakePulse(Pin_PulseTypeDef* str)
 		GPIOI->ODR|=1<<str->Pins;
 		HAL_Delay(str->Pause);
 	}
+}
+
+
+float Set_brightness(Brightness_TypeDef* str)
+{
+	float persentage = (((float)str->Brightness_level/(float)MAX_Brightness)*100);
+	float buff = persentage <= 1 ? 1 : persentage;
+
+	for (uint32_t brightness = 0; brightness<buff; brightness++){
+		  LL_GPIO_TogglePin(str->Port1, str->Pin1);
+		  LL_GPIO_TogglePin(str->Port2, str->Pin2);
+		  LL_mDelay(brightness);
+		  LL_GPIO_TogglePin(str->Port1, str->Pin1);
+		  LL_GPIO_TogglePin(str->Port2, str->Pin2);
+		  LL_mDelay(100 - brightness);
+	}
+
+	return persentage;
 }
 /* USER CODE END 4 */
 
