@@ -46,6 +46,7 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+uint8_t var[6] = {'H', 'e', 'l', 'l', 'o', '!'};
  volatile uint8_t flag = 0x00;
 // volatile uint8_t brightness = 0x00;
  uint16_t period = 0x00;
